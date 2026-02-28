@@ -1,0 +1,255 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #0b1220 60%);
+            color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .main-card {
+            width: 500px;
+            background: linear-gradient(145deg, #111827, #0f172a);
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 22px;
+            font-size: 19px;
+            font-weight: 600;
+            color: #38bdf8;
+            letter-spacing: 0.5px;
+        }
+
+        .drawer {
+            background: linear-gradient(145deg, #0f172a, #0b1220);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.25s ease;
+        }
+
+        .drawer-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #34d399;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #0b1220;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #e5e7eb;
+            font-size: 12px;
+            box-sizing: border-box;
+            transition: border 0.3s ease;
+        }
+
+        /* 🔴 Error Border Style */
+        .input-error {
+            border: 1px solid #ef4444 !important;
+        }
+
+        .platform-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .platform {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #0b1220;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .platform.active {
+            background: linear-gradient(90deg, #38bdf8, #34d399);
+            color: #000;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-save {
+            width: 50%;
+            padding: 12px;
+            margin: 14px auto 0 auto;
+            display: block;
+            border: none;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #38bdf8, #34d399);
+            color: #000;
+            cursor: pointer;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 211, 153, 0.25);
+        }
+
+        .log-container {
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            min-height: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-card">
+        <h1>⚙️ Settings Configuration</h1>
+
+        <div class="drawer">
+            <div class="drawer-title">📱 Messaging Gateway</div>
+            <div class="form-group">
+                <label>WhatsApp Number</label>
+                <input type="tel" id="waNum" class="input-field" placeholder="xxxxxxxxxxxxxxx"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, ''); this.classList.remove('input-error');">
+            </div>
+            <div class=" form-group">
+                <label>API Key</label>
+                <input type="password" id="waToken" class="input-field" placeholder="Enter API key"
+                    oninput="this.classList.remove('input-error')">
+            </div>
+        </div>
+
+        <div class="drawer">
+            <div class="drawer-title">🛒 Merchant Portal</div>
+            <label>Platform</label>
+            <div class="platform-box">
+                <div class="platform active" onclick="selectPlatform(this,'shopify')">Shopify</div>
+                <div class="platform" onclick="selectPlatform(this,'woocommerce')">WooCommerce</div>
+            </div>
+            <div class="form-group">
+                <label>Store URL</label>
+                <input type="text" id="storeUrl" class="input-field" placeholder="https://yourstore.com"
+                    oninput="this.classList.remove('input-error')">
+            </div>
+            <div class="form-group">
+                <label>Store API Key</label>
+                <input type="password" id="storeKey" class="input-field" placeholder="Enter API key"
+                    oninput="this.classList.remove('input-error')">
+            </div>
+        </div>
+
+        <button class="btn-save" onclick="saveAll()">Save</button>
+        <div id="logBox" class="log-container"></div>
+    </div>
+
+    <script>
+        let storeType = "shopify";
+
+        function selectPlatform(el, type) {
+            document.querySelectorAll('.platform').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            storeType = type;
+        }
+
+        function updateLog(msg, isError = false) {
+            const logBox = document.getElementById('logBox');
+            logBox.innerHTML = msg;
+            logBox.style.color = isError ? "#f87171" : "#34d399";
+        }
+
+        async function saveAll() {
+            // 1. Get elements and values
+            const fields = [
+                document.getElementById('waNum'),
+                document.getElementById('waToken'),
+                document.getElementById('storeUrl'),
+                document.getElementById('storeKey')
+            ];
+
+            let hasError = false;
+
+            // 2. 🛡️ Validation Loop
+            fields.forEach(field => {
+                if (field.value.trim() === "") {
+                    field.classList.add('input-error');
+                    hasError = true;
+                } else {
+                    field.classList.remove('input-error');
+                }
+            });
+
+            if (hasError) {
+                updateLog("❌ Please put all detail!", true);
+                return;
+            }
+
+            // 3. All good, proceed with saving
+            updateLog("Saving settings...");
+
+            const data = {
+                whatsapp: {
+                    wa_id: fields[0].value,
+                    wa_token: fields[1].value
+                },
+                ecommerce: {
+                    store_type: storeType,
+                    store_url: fields[2].value,
+                    store_key: fields[3].value
+                }
+            };
+
+            try {
+                const res = await fetch('/save-all-settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+
+                if (result.status === "success") {
+                    updateLog("✅ Save successfully!");
+                } else {
+                    updateLog("❌ Error: " + result.message, true);
+                }
+            } catch (error) {
+                updateLog("⚠ Server error. Make sure Flask is running.", true);
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+
+    <script>
+        // 🛡️ Logic: Jab user login page par back jaye ga, Flask session delete kar dega.
+        window.onpageshow = function (event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                window.location.reload();
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #020617);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-title {
+            font-size: 28px;
+            text-align: center;
+            color: #38bdf8;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .usage-container {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .usage-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            background: #111827;
+            height: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            background: linear-gradient(90deg, #38bdf8, #22c55e);
+            width: 0%;
+            height: 100%;
+            border-radius: 10px;
+            transition: 0.4s;
+        }
+
+        .nav-btn {
+            margin-top: auto;
+            padding: 14px 0;
+            background: linear-gradient(45deg, #38bdf8, #22c55e);
+            border-radius: 25px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            color: black;
+            text-align: center;
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chat-display {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ai-message {
+            background: rgba(255, 255, 255, 0.07);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-message {
+            background: linear-gradient(45deg, #38bdf8, #22c55e);
+            color: black;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .input-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: #020617;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: none;
+            outline: none;
+            background: #111827;
+            color: white;
+        }
+
+        #send-btn {
+            background: linear-gradient(45deg, #38bdf8, #22c55e);
+            border: none;
+            padding: 0 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2 class="sidebar-title">Dashboard</h2>
+        <div class="usage-container">
+            <div class="usage-info">
+                <span>Daily Limit:</span>
+                <b id="count-text">0 / 100</b>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+        <button class="nav-btn" onclick="window.location.href='/settings'">🛠 Settings</button>
+    </div>
+
+    <div class="chat-main">
+        <div id="chat-display">
+            <div class="message ai-message">Welcome! How can I help you today?</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Type message..."
+                onkeypress="if(event.key==='Enter') sendMessage()">
+            <button id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        let messageCount = 0;
+        const limit = 100;
+
+        // 🚀 NEW LOGIC: Jab page load ho, backend se count mangwao
+        window.onload = async function () {
+            try {
+                const res = await fetch("/get-usage");
+                const data = await res.json();
+                messageCount = data.count || 0;
+                updateUI();
+            } catch (err) {
+                console.error("Error fetching usage:", err);
+            }
+        };
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const display = document.getElementById('chat-display');
+
+            if (!input.value.trim() || messageCount >= limit) {
+                if (messageCount >= limit) alert("Limit reached!");
+                return;
+            }
+
+            const userText = input.value;
+
+            // ✅ Fix: Template Literals (Backticks) use kiye hain
+            display.innerHTML += `<div class="message user-message">${userText}</div>`;
+
+            // Note: messageCount++ ab niche backend response ke baad update hoga
+            input.value = "";
+            display.scrollTop = display.scrollHeight;
+
+            try {
+                const res = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: userText
+                    })
+                });
+                const data = await res.json();
+
+                // 🚀 NEW LOGIC: Backend se updated count set karo
+                if (data.new_count !== undefined) {
+                    messageCount = data.new_count;
+                    updateUI();
+                }
+
+                // ✅ Fix: Backticks for AI reply
+                display.innerHTML += `<div class="message ai-message">${data.reply || "Error."}</div>`;
+                display.scrollTop = display.scrollHeight;
+
+                // Agar limit khatam ho jaye toh message dikhao
+                if (data.limit_reached) {
+                    alert("Limit khatam ho gayi!");
+                }
+            } catch (err) {
+                console.error(err);
+                display.innerHTML += `<div class="message ai-message" style="color:red;">Connection Error.</div>`;
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('count-text').innerText = messageCount + " / 100";
+            document.getElementById('progress-fill').style.width = (messageCount / limit) * 100 + "%";
+        }
+    </script>
+</body>
+
+</html>
