@@ -30,9 +30,9 @@ init_db()
 ACCESS_TOKEN = #"EAAWUFlk549YBQ0DhuDO804hGAelwPdV3qaZAZAJhPhx6wDmKupaZCwKFJYyyp3hJuRqhjslOmytffYPFt1hZBP9o7UEEP46ZAVfmJkDkbrXKmCjTFDq61t3mkasETquT1Ru2Rm5c6ltUuJj4SjEoC56FZBu2IzVPcZAiy18doWAdQqMs0rpuwWZAMNNmgaZByr8RVZBDgZC3oNsPZAXwuGGdJwR5G5gOpA2lt0p6hCmTBaDjARaimIxQQNJkkg3pFZC8rYE20RDtkOW4zY0zitmKITsea"
 PHONE_NUMBER_ID = #"985796771288730"
 VERIFY_TOKEN = #"usman123"
-SHOPIFY_ACCESS_TOKEN =# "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"
+SHOPIFY_ACCESS_TOKEN =#
 
-client = Cerebras(api_key=#"csk-pyhjp29mywrcp3kt3j36rtyemctp4n2pyex4xt54mve3m48h")
+client = Cerebras(api_key=#)
 
 # ---------------- 🛡️ BROWSER CACHE CONTROL ----------------
 
